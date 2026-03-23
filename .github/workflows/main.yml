@@ -1,26 +1,58 @@
-name: Daily Commit
+name: Dev Life Simulation
 
 on:
   schedule:
-    - cron: '30 18 * * *'  # 12:00 AM IST (India time)
+    - cron: '30 2 * * *'   # ~8:00 AM IST
+    - cron: '30 8 * * *'   # ~2:00 PM IST
+    - cron: '30 14 * * *'  # ~8:00 PM IST
   workflow_dispatch:
 
 jobs:
-  build:
+  commit:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repo
+      - name: Checkout
         uses: actions/checkout@v3
 
-      - name: Make a change
-        run: |
-          echo "Updated on $(date)" >> log.txt
-
-      - name: Commit and push
+      - name: Simulate real dev activity
         run: |
           git config --global user.name "Deshik7177"
           git config --global user.email "pdhanadeshik7177@gmail.com"
-          git add .
-          git commit -m "Daily auto commit 🚀" || echo "No changes to commit"
-          git push
+
+          # realistic commit messages
+          messages=(
+            "fix login bug"
+            "improve performance"
+            "refactor code structure"
+            "update documentation"
+            "add validation"
+            "fix edge case issue"
+            "cleanup unused code"
+            "enhance UI logic"
+            "optimize function"
+            "update notes"
+          )
+
+          # decide commit count (1 to 3 commits)
+          num=$(( (RANDOM % 3) + 1 ))
+
+          for i in $(seq 1 $num)
+          do
+            file_type=$((RANDOM % 3))
+
+            if [ $file_type -eq 0 ]; then
+              echo "- $(date): worked on logic" >> progress.md
+            elif [ $file_type -eq 1 ]; then
+              echo "- $(date): fixed something" >> bugs.md
+            else
+              echo "- $(date): learned something new" >> notes.md
+            fi
+
+            git add .
+
+            msg=${messages[$RANDOM % ${#messages[@]}]}
+            git commit -m "$msg"
+          done
+
+          git push || echo "Nothing to push"
